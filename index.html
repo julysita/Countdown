@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuenta Regresiva</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+color:white;
+text-align:center;
+}
+
+/* VIDEO FONDO */
+
+video{
+position:fixed;
+top:50%;
+left:50%;
+width:100vh;
+height:100vw;
+transform:translate(-50%,-50%) rotate(-90deg);
+object-fit:cover;
+z-index:-2;
+}
+
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.55);
+z-index:-1;
+}
+
+/* BOTONES */
+
+.controls{
+position:absolute;
+top:20px;
+left:20px;
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.music-btn{
+background:rgba(0,0,0,0.5);
+border:1px solid white;
+color:white;
+padding:8px 14px;
+cursor:pointer;
+border-radius:6px;
+}
+
+/* SLIDER VOLUMEN */
+
+.volume-slider{
+width:120px;
+cursor:pointer;
+}
+
+/* SELECTOR PAISES */
+
+.country{
+position:absolute;
+top:20px;
+right:20px;
+}
+
+select{
+padding:8px;
+border-radius:6px;
+border:none;
+}
+
+/* CONTADOR */
+
+.countdown{
+display:flex;
+gap:25px;
+flex-wrap:wrap;
+justify-content:center;
+}
+
+.time-box{
+background:rgba(0,0,0,0.5);
+padding:20px;
+border-radius:12px;
+min-width:90px;
+animation:glow 2s infinite alternate;
+}
+
+.time{
+font-size:2.5rem;
+font-weight:bold;
+}
+
+.label{
+font-size:0.9rem;
+opacity:0.8;
+}
+
+/* ANIMACION AZUL ROJA */
+
+@keyframes glow{
+
+0%{
+box-shadow:0 0 10px #007bff;
+border:1px solid #007bff;
+}
+
+100%{
+box-shadow:0 0 20px red;
+border:1px solid red;
+}
+
+}
+
+h1{
+margin-bottom:40px;
+font-size:2rem;
+letter-spacing:3px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width:600px){
+
+.time{
+font-size:1.8rem;
+}
+
+.time-box{
+padding:15px;
+min-width:70px;
+}
+
+.volume-slider{
+width:80px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<video autoplay muted loop>
+<source src="videito.mp4" type="video/mp4">
+</video>
+
+<div class="overlay"></div>
+
+<!-- MUSICA + VOLUMEN -->
+<div class="controls">
+
+<button class="music-btn" onclick="toggleMusic()">▶</button>
+
+<input 
+type="range"
+min="0"
+max="100"
+value="50"
+class="volume-slider"
+id="volumeControl"
+>
+
+</div>
+
+<!-- SELECTOR PAISES -->
+
+<div class="country">
+<select id="countrySelect">
+<option value="America/Argentina/Buenos_Aires">Argentina</option>
+<option value="America/La_Paz">Bolivia</option>
+<option value="America/Sao_Paulo">Brasil</option>
+<option value="America/Santiago">Chile</option>
+<option value="America/Bogota">Colombia</option>
+<option value="America/Costa_Rica">Costa Rica</option>
+<option value="America/Havana">Cuba</option>
+<option value="America/Santo_Domingo">República Dominicana</option>
+<option value="America/Guayaquil">Ecuador</option>
+<option value="America/El_Salvador">El Salvador</option>
+<option value="America/Guatemala">Guatemala</option>
+<option value="America/Tegucigalpa">Honduras</option>
+<option value="America/Mexico_City">México</option>
+<option value="America/Managua">Nicaragua</option>
+<option value="America/Panama">Panamá</option>
+<option value="America/Asuncion">Paraguay</option>
+<option value="America/Lima">Perú</option>
+<option value="America/Montevideo">Uruguay</option>
+<option value="America/Caracas">Venezuela</option>
+<option value="Europe/Madrid">España</option>
+</select>
+</div>
+
+<audio id="music" loop>
+<source src="musiquita.mp3" type="audio/mpeg">
+</audio>
+
+<div>
+
+<h1>CUENTA REGRESIVA</h1>
+
+<div class="countdown">
+
+<div class="time-box">
+<div class="time" id="days">0</div>
+<div class="label">Días</div>
+</div>
+
+<div class="time-box">
+<div class="time" id="hours">0</div>
+<div class="label">Horas</div>
+</div>
+
+<div class="time-box">
+<div class="time" id="minutes">0</div>
+<div class="label">Min</div>
+</div>
+
+<div class="time-box">
+<div class="time" id="seconds">0</div>
+<div class="label">Seg</div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let timezone = "America/Argentina/Buenos_Aires";
+
+const countrySelect = document.getElementById("countrySelect");
+
+countrySelect.addEventListener("change", function(){
+timezone = this.value;
+updateCountdown(); // actualizar inmediatamente
+});
+
+function getTimeInZone(tz){
+
+const now = new Date();
+
+const formatter = new Intl.DateTimeFormat("en-US", {
+timeZone: tz,
+year: "numeric",
+month: "numeric",
+day: "numeric",
+hour: "numeric",
+minute: "numeric",
+second: "numeric",
+hour12: false
+});
+
+const parts = formatter.formatToParts(now);
+
+const values = {};
+
+parts.forEach(p=>{
+if(p.type !== "literal"){
+values[p.type] = parseInt(p.value);
+}
+});
+
+return new Date(
+values.year,
+values.month - 1,
+values.day,
+values.hour,
+values.minute,
+values.second
+);
+
+}
+
+function updateCountdown(){
+
+const now = getTimeInZone(timezone);
+
+/* objetivo: 14 marzo 2026 00:00 en la zona elegida */
+
+const target = new Date(2026, 2, 14, 0, 0, 0);
+
+let diff = target - now;
+
+if(diff < 0) diff = 0;
+
+const days = Math.floor(diff/(1000*60*60*24));
+const hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+const minutes = Math.floor((diff%(1000*60*60))/(1000*60));
+const seconds = Math.floor((diff%(1000*60))/1000);
+
+document.getElementById("days").textContent = days;
+document.getElementById("hours").textContent = hours;
+document.getElementById("minutes").textContent = minutes;
+document.getElementById("seconds").textContent = seconds;
+
+}
+
+setInterval(updateCountdown,1000);
+
+updateCountdown();
+
+/* MUSICA */
+
+let music = document.getElementById("music");
+
+function toggleMusic(){
+
+if(music.paused){
+music.play();
+}else{
+music.pause();
+}
+
+}
+
+/* VOLUMEN */
+
+let volumeControl = document.getElementById("volumeControl");
+
+music.volume = volumeControl.value / 100;
+
+volumeControl.addEventListener("input",function(){
+
+music.volume = this.value / 100;
+
+});
+
+</script>
+
+</body>
+</html>
